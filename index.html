@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Đại Chiến Thằng Em — Chọc Phá Xả Stress</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-left">
+        <div class="mode-switch" role="group" aria-label="Chế độ chơi">
+          <button id="btnModeSandbox" class="mode-btn active" data-mode="sandbox">Tự Do</button>
+          <button id="btnModeChallenge" class="mode-btn" data-mode="challenge">Thử Thách</button>
+        </div>
+        <div class="score-pill">
+          <span class="score-label">ĐIỂM</span>
+          <span id="scoreValue" class="score-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="meter-wrap">
+          <div class="meter-header">
+            <span id="meterLabel">Độ Cay Cú 😤</span>
+            <span id="meterText">0%</span>
+          </div>
+          <div class="meter-bar">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+        </div>
+        <div id="timerPill" class="timer-pill hidden">
+          ⏱️ <span id="timerValue">30</span>s
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="comboBadge" class="combo-badge hidden">
+          <span id="comboCount">x2</span>
+          <span class="combo-sub">COMBO!</span>
+        </div>
+        <button id="btnResetFace" class="icon-btn" title="Lau mặt & Hồi sức">🧼</button>
+        <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Game Canvas -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+      <div id="hintToast" class="hint-toast">Vuốt nhanh để TÁT, chạm để ĐẤM!</div>
+    </main>
+
+    <!-- Bottom Weapon Dock -->
+    <nav class="weapon-dock" aria-label="Kho đồ nghề">
+      <button class="weapon-btn active" data-weapon="punch">
+        <span class="w-icon">🥊</span>
+        <span class="w-name">Đấm / Tát</span>
+      </button>
+      <button class="weapon-btn" data-weapon="booger">
+        <span class="w-icon">🤢</span>
+        <span class="w-name">Ngoáy Mũi</span>
+      </button>
+      <button class="weapon-btn" data-weapon="slipper">
+        <span class="w-icon">🩴</span>
+        <span class="w-name">Phi Dép</span>
+      </button>
+      <button class="weapon-btn" data-weapon="pillow">
+        <span class="w-icon">🛏️</span>
+        <span class="w-name">Đập Gối</span>
+      </button>
+      <button class="weapon-btn" data-weapon="watergun">
+        <span class="w-icon">🔫</span>
+        <span class="w-name">Súng Nước</span>
+      </button>
+    </nav>
+
+    <!-- Start Overlay -->
+    <div id="startOverlay" class="overlay">
+      <div class="modal-card">
+        <div class="modal-badge">😂 PHIÊN BẢN ĐẶC BIỆT</div>
+        <h1 class="modal-title">ĐẠI CHIẾN THẰNG EM</h1>
+        <p class="modal-desc">
+          Nó đang ngủ say như chết... Cơ hội vàng để đấm, tát, ngoáy cứt mũi bắn bẹp mặt và phi dép lào!
+        </p>
+        <div class="tips-grid">
+          <div class="tip-item">🥊 <b>Vuốt nhanh</b> để tát, <b>chạm</b> để đấm</div>
+          <div class="tip-item">🤢 <b>Giữ &amp; kéo ngược</b> để bắn cứt mũi</div>
+          <div class="tip-item">🩴 <b>Kéo thả</b> phi dép lào nảy tưng tưng</div>
+          <div class="tip-item">🔫 <b>Giữ</b> xịt súng nước rửa trôi vết bẩn</div>
+        </div>
+        <button id="btnStartGame" class="primary-btn">CHIẾN NGAY! 🔥</button>
+      </div>
+    </div>
+
+    <!-- Challenge Result Overlay -->
+    <div id="resultOverlay" class="overlay hidden">
+      <div class="modal-card">
+        <div id="resultBadge" class="modal-badge">👀 NÓ TỈNH DẬY RỒI!</div>
+        <h2 id="resultTitle" class="modal-title">HẾT GIỜ!</h2>
+        <div class="result-stats">
+          <div class="stat-box">
+            <span class="stat-label">Tổng điểm</span>
+            <span id="finalScore" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Kỷ lục</span>
+            <span id="bestScore" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Combo max</span>
+            <span id="maxComboVal" class="stat-val">x0</span>
+          </div>
+        </div>
+        <p id="resultRank" class="rank-text">Danh hiệu: Thánh Chọc Phá</p>
+        <div class="modal-actions">
+          <button id="btnPlayAgain" class="primary-btn">CHƠI LẠI 🔄</button>
+          <button id="btnSwitchSandbox" class="secondary-btn">Sang Tự Do</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
