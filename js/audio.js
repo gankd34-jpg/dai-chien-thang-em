@@ -288,4 +288,57 @@ export class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.52);
   }
+
+  playFart() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const lfo = this.ctx.createOscillator();
+    const lfoGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(98, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.42);
+
+    // Fluttering wet fart modulation
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(26, now);
+    lfoGain.gain.setValueAtTime(32, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(380, now);
+
+    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    lfo.start(now);
+    osc.start(now);
+    lfo.stop(now + 0.46);
+    osc.stop(now + 0.46);
+  }
+
+  playBoneCrack() {
+    if (!this.enabled || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = this._noiseBuffer(0.08);
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2600, now);
+    bp.Q.setValueAtTime(4.0, now);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.6, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+    noise.connect(bp);
+    bp.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(now);
+  }
 }
