@@ -44,13 +44,17 @@
           <span id="comboCount">x2</span>
           <span class="combo-sub">COMBO!</span>
         </div>
+        <button id="btnUpload" class="icon-btn" title="Đổi ảnh nạn nhân">🖼️</button>
+        <input id="fileUpload" type="file" accept="image/*" class="hidden" />
+        <button id="btnMeme" class="icon-btn" title="Chụp Meme khoe bạn bè">📸</button>
         <button id="btnResetFace" class="icon-btn" title="Lau mặt & Hồi sức">🧼</button>
         <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
       </div>
     </header>
 
-    <!-- Main Game Canvas -->
+    <!-- Main Game Canvas (WebGL Liquify + 2D Photoreal Sprites Overlay) -->
     <main class="stage-wrap">
+      <canvas id="glCanvas"></canvas>
       <canvas id="gameCanvas"></canvas>
       <div id="hintToast" class="hint-toast">Vuốt nhanh để TÁT, chạm để ĐẤM!</div>
     </main>

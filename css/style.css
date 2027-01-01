@@ -214,11 +214,17 @@ html, body {
   justify-content: center;
 }
 
-#gameCanvas {
+#glCanvas, #gameCanvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+}
+
+#gameCanvas {
   cursor: crosshair;
+  z-index: 2;
 }
 
 .hint-toast {
