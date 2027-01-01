@@ -89,12 +89,12 @@ const state = {
 
   projectiles: [],
   particles: [],
-  popTexts: [],
   punchAnims: [],
   slapAnims: [],
   slapTrail: [],
   shockwaves: [],
   screenCracks: [],
+  speedLineTimer: 0,
 };
 
 let dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -119,10 +119,16 @@ brotherImg.onload = () => {
   faceEngine = new FaceMeshEngine(brotherImg);
 };
 
+let hintFadeTimer = null;
 function setWeapon(w) {
   state.weapon = w;
   weaponBtns.forEach((b) => b.classList.toggle('active', b.dataset.weapon === w));
   hintToastEl.textContent = HINTS[w] || '';
+  hintToastEl.style.opacity = '1';
+  clearTimeout(hintFadeTimer);
+  hintFadeTimer = setTimeout(() => {
+    hintToastEl.style.opacity = '0';
+  }, 2400);
   state.pointer.down = false;
   sound.stopWaterSpray();
 }
@@ -172,7 +178,6 @@ function resetGameRound() {
 btnResetFace.addEventListener('click', () => {
   if (faceEngine) faceEngine.resetFace();
   state.screenCracks = [];
-  spawnPopText(viewW * 0.5, viewH * 0.3, 'SẠCH BÓNG! ✨', '#2de2e6', 24);
   if (state.mode === 'sandbox') {
     state.meter = Math.max(0, state.meter - 40);
     updateHUD();
@@ -236,6 +241,7 @@ function addScore(basePoints, meterGain, x, y, label, color = '#ffd13b', isCrit 
   if (isCrit) {
     state.hitStop = 0.065;
     state.slowMoTimer = 0.42;
+    state.speedLineTimer = 0.42;
     state.camZoomTarget = 1.18;
     state.camFocusX = x;
     state.camFocusY = y;
@@ -243,9 +249,6 @@ function addScore(basePoints, meterGain, x, y, label, color = '#ffd13b', isCrit 
     sound.playBoneCrack();
     spawnCrack(x, y);
     spawnParticles(x, y, 3, 'tooth');
-    spawnPopText(x, y - 34, `CHÍ MẠNG X-RAY! +${pts}`, '#ff3b7f', 28);
-  } else {
-    spawnPopText(x, y, `${label} +${pts}`, color, 22);
   }
 
   updateHUD();
@@ -302,15 +305,6 @@ function endChallenge(reason) {
   setTimeout(() => {
     resultOverlay.classList.remove('hidden');
   }, 700);
-}
-
-function spawnPopText(x, y, text, color = '#ffd13b', size = 22) {
-  state.popTexts.push({
-    x, y,
-    vy: -80 - Math.random() * 35,
-    text, color, size,
-    life: 0.9, maxLife: 0.9,
-  });
 }
 
 function spawnParticles(x, y, count, type) {
@@ -718,12 +712,8 @@ function updateGame(dt, rawDt) {
     }
   }
 
-  for (let i = state.popTexts.length - 1; i >= 0; i--) {
-    const t = state.popTexts[i];
-    t.life -= dt;
-    t.y += t.vy * dt;
-    t.vy *= 0.94;
-    if (t.life <= 0) state.popTexts.splice(i, 1);
+  if (state.speedLineTimer > 0) {
+    state.speedLineTimer = Math.max(0, state.speedLineTimer - rawDt);
   }
 
   for (let i = state.punchAnims.length - 1; i >= 0; i--) {
@@ -992,18 +982,23 @@ function renderScene() {
     ctx.restore();
   }
 
-  // 13. Floating Comic Texts
-  for (const t of state.popTexts) {
-    const alpha = Math.min(1, (t.life / t.maxLife) * 1.5);
+  // 13. Dramatic edge speed-lines on critical hits (never covers the face)
+  if (state.speedLineTimer > 0) {
+    const alpha = Math.min(0.65, state.speedLineTimer * 1.5);
+    const maxR = Math.hypot(viewW, viewH) * 0.7;
+    const innerR = Math.min(viewW, viewH) * 0.34;
     ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.font = `700 ${t.size}px Fredoka, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = '#0b0e17';
-    ctx.strokeText(t.text, t.x, t.y);
-    ctx.fillStyle = t.color;
-    ctx.fillText(t.text, t.x, t.y);
+    ctx.translate(viewW * 0.5, viewH * 0.42);
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.lineWidth = 2.5;
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + (state.speedLineTimer * 2);
+      const r0 = innerR + (i % 3) * 18;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * maxR, Math.sin(a) * maxR);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
